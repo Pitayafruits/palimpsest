@@ -151,7 +151,9 @@ def storage_to_md(storage, images=None):
             href = n.get('href', '')
             return '[' + text + '](' + href.replace(')', '%29') + ')' if href else text
         if name == 'br':
-            return '<br />\n'
+            # A standalone <br /> starts a CommonMark HTML block and turns
+            # following links and emphasis into literal Markdown until a blank line.
+            return '<br />'
         if name == 'hr':
             return '\n\n---\n\n'
         if name == 'blockquote':

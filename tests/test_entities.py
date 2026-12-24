@@ -13,6 +13,15 @@ s = fixtures.s
 
 
 class EntityTests(unittest.TestCase):
+    def test_leading_break_before_link_in_quote(self):
+        body = ('<blockquote><p><br /></p><br />设计稿链接：'
+                '<a href="https://example.org/a?x=1&amp;y=2">设计稿</a></blockquote>')
+        result = s.md_to_storage(s.storage_to_md(body))
+        self.assertEqual(s.semantic(body), s.semantic(result))
+        quote = s.xml_root(result).find('.//blockquote')
+        self.assertEqual(len(quote.findall('.//br')), 2)
+        self.assertEqual(quote.find('.//a').get('href'), 'https://example.org/a?x=1&y=2')
+
     def strict(self, storage):
         return etree.fromstring(('<root xmlns:ac="'+s.AC+'" xmlns:ri="'+s.RI+'">'+storage+'</root>').encode())
 
